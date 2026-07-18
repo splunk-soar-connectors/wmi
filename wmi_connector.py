@@ -263,13 +263,17 @@ class WmiConnector(BaseConnector):
 
         curr_machine = config[phantom.APP_JSON_SERVER]
 
-        if action != phantom.ACTION_ID_TEST_ASSET_CONNECTIVITY:
-            curr_machine = param[phantom.APP_JSON_IP_HOSTNAME]
+        action_result = self.add_action_result(ActionResult(dict(param)))
+
+        if (
+            action != phantom.ACTION_ID_TEST_ASSET_CONNECTIVITY
+            and param[phantom.APP_JSON_IP_HOSTNAME].strip().casefold() != curr_machine.strip().casefold()
+        ):
+            return action_result.set_status(phantom.APP_ERROR, "The action target must match the server configured on this asset")
 
         # default to same as default in WmiClientWrapper::__init__()
         namespace = param.get("namespace", "//./root/cimv2")
 
-        action_result = self.add_action_result(ActionResult(dict(param)))
         action_result.update_param({phantom.APP_JSON_IP_HOSTNAME: curr_machine})
         wmic = None
 
