@@ -19,6 +19,8 @@ directly to end-users.
 """
 
 import csv
+import tempfile
+from contextlib import contextmanager
 from io import StringIO
 
 import sh
@@ -48,28 +50,21 @@ class WmiClientWrapper:
         self.delimiter = delimiter
         self.namespace = namespace
 
-    def _make_credential_args(self):
-        """
-        Makes credentials that get passed to wmic. This assembles a list of
-        arguments.
-        """
-        arguments = []
+    @contextmanager
+    def _authentication_file(self):
+        """Provide wmic with credentials without exposing the password in argv."""
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8") as auth_file:
+            auth_file.write(f"username = {self.username}\npassword = {self.password}\n")
+            auth_file.flush()
+            yield f"--authentication-file={auth_file.name}"
 
-        # the format is user%pass
-        # NOTE: this is an injection vulnerability
-        userpass = f"--user={self.username}%{self.password}"
-
-        arguments.append(userpass)
-
-        # the format for ip addresses and host names is //
-        hostaddr = f"//{self.host}"
-
-        arguments.append(hostaddr)
-        # the format for namespace
-        space = f"--namespace={self.namespace}"
-
-        arguments.append(space)
-        return arguments
+    def _make_connection_args(self, authentication_file):
+        """Build the non-secret connection arguments passed to wmic."""
+        return [
+            authentication_file,
+            f"//{self.host}",
+            f"--namespace={self.namespace}",
+        ]
 
     def _setup_params(self):
         """
@@ -97,9 +92,6 @@ class WmiClientWrapper:
         """
         Executes a query using the wmi-client command.
         """
-        # i don't want to have to repeat the -U stuff
-        credentials = self._make_credential_args()
-
         # Let's make the query construction independent, but also if there's a
         # space then it's probably just a regular query.
         if " " not in klass:
@@ -110,11 +102,12 @@ class WmiClientWrapper:
         # and these are just configuration
         setup = self._setup_params()
 
-        # construct the arguments to wmic
-        arguments = setup + credentials + [queryx]
+        with self._authentication_file() as authentication_file:
+            # construct the arguments to wmic
+            arguments = setup + self._make_connection_args(authentication_file) + [queryx]
 
-        # execute the command
-        output = sh.wmic(*arguments)
+            # execute the command
+            output = sh.wmic(*arguments)
 
         # just to be sure? sh is weird sometimes.
         output = str(output)
