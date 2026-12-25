@@ -2259,6 +2259,11 @@
         "wheel": []
     },
     "pip313_dependencies": {
-        "wheel": []
+        "wheel": [
+            {
+                "module": "sh",
+                "input_file": "wheels/shared/sh-1.12.14-py2.py3-none-any.whl"
+            }
+        ]
     }
 }
