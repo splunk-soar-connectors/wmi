@@ -1,3 +1,5 @@
-# Bug Fixes
+# Breaking Changes
 
-* Declared the bundled `sh` dependency for Python 3.13 so the connector can load.
+# Features
+
+# Bug Fixes
