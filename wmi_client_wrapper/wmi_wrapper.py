@@ -36,7 +36,15 @@ class WmiClientWrapper:
     it directly to end-users.
     """
 
-    def __init__(self, username="Administrator", password=None, host=None, namespace="//./root/cimv2", delimiter="\01", force_ntlm_v2=False):
+    def __init__(
+        self,
+        username="Administrator",
+        password=None,
+        host=None,
+        namespace="//./root/cimv2",
+        delimiter="\01",
+        force_ntlm_v2=False,
+    ):
         assert username
         assert password
         assert host  # assume host is up
@@ -192,7 +200,12 @@ class WmiClientWrapper:
                     output[key] = True
                 elif value == "False":
                     output[key] = False
-                elif isinstance(value, str) and len(value) > 1 and value[0] == "(" and value[-1] == ")":
+                elif (
+                    isinstance(value, str)
+                    and len(value) > 1
+                    and value[0] == "("
+                    and value[-1] == ")"
+                ):
                     # convert to a list with a single entry
                     output[key] = [value[1:-1]]
                 elif isinstance(value, str):

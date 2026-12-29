@@ -267,9 +267,13 @@ class WmiConnector(BaseConnector):
 
         if (
             action != phantom.ACTION_ID_TEST_ASSET_CONNECTIVITY
-            and param[phantom.APP_JSON_IP_HOSTNAME].strip().casefold() != curr_machine.strip().casefold()
+            and param[phantom.APP_JSON_IP_HOSTNAME].strip().casefold()
+            != curr_machine.strip().casefold()
         ):
-            return action_result.set_status(phantom.APP_ERROR, "The action target must match the server configured on this asset")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "The action target must match the server configured on this asset",
+            )
 
         # default to same as default in WmiClientWrapper::__init__()
         namespace = param.get("namespace", "//./root/cimv2")
@@ -282,10 +286,18 @@ class WmiConnector(BaseConnector):
         force_ntlm_v2 = config.get("force_ntlmv2", False)
 
         try:
-            wmic = wmi.WmiClientWrapper(username=user, password=passw, host=curr_machine, namespace=namespace, force_ntlm_v2=force_ntlm_v2)
+            wmic = wmi.WmiClientWrapper(
+                username=user,
+                password=passw,
+                host=curr_machine,
+                namespace=namespace,
+                force_ntlm_v2=force_ntlm_v2,
+            )
         except Exception as e:
             self.save_progress(WMI_MSG_CONNECTION_FAILED, machine=curr_machine)
-            action_result.set_status(phantom.APP_ERROR, WMI_MSG_CONNECTION_FAILED, machine=curr_machine)
+            action_result.set_status(
+                phantom.APP_ERROR, WMI_MSG_CONNECTION_FAILED, machine=curr_machine
+            )
             action_result.append_to_message(self._modify_exception_message(e))
             return action_result.get_status()
 
