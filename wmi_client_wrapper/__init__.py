@@ -14,5 +14,4 @@
 
 from .wmi_wrapper import WmiClientWrapper
 
-
 _ = WmiClientWrapper
