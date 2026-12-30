@@ -21,7 +21,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 import wmi_client_wrapper as wmi
-from wmi_consts import *
+import wmi_consts as consts
 
 
 class WmiConnector(BaseConnector):
@@ -45,27 +45,27 @@ class WmiConnector(BaseConnector):
         :return: Error message
         """
 
-        error_code = WMI_ERROR_CODE_MSG
-        error_msg = WMI_ERROR_MSG_UNAVAILABLE
+        error_code = consts.WMI_ERROR_CODE_MSG
+        error_msg = consts.WMI_ERROR_MSG_UNAVAILABLE
         try:
             if e.args:
                 if len(e.args) > 1:
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = WMI_ERROR_CODE_MSG
+                    error_code = consts.WMI_ERROR_CODE_MSG
                     error_msg = e.args[0]
         except:
             pass
 
         try:
-            if error_code in WMI_ERROR_CODE_MSG:
+            if error_code in consts.WMI_ERROR_CODE_MSG:
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except:
             self.debug_print("Error occurred while parsing error message")
-            error_text = WMI_PARSE_ERROR_MSG
+            error_text = consts.WMI_PARSE_ERROR_MSG
 
         return error_text
 
@@ -82,7 +82,7 @@ class WmiConnector(BaseConnector):
         try:
             ret_data = wmic.query(query)
         except Exception as e:
-            action_result.set_status(phantom.APP_ERROR, WMI_ERROR_QUERY_EXECUTION_FAILED)
+            action_result.set_status(phantom.APP_ERROR, consts.WMI_ERROR_QUERY_EXECUTION_FAILED)
             action_result.append_to_message(self._modify_exception_message(e))
             return None
 
@@ -111,7 +111,7 @@ class WmiConnector(BaseConnector):
         if phantom.is_fail(action_result.get_status()):
             return action_result.get_status()
 
-        cumulative_data[WMI_JSON_SYSTEM_DETAILS] = ret_data[0]
+        cumulative_data[consts.WMI_JSON_SYSTEM_DETAILS] = ret_data[0]
 
         query = "select * from Win32_OperatingSystem"
         ret_data = self._run_query(query, wmic, action_result)
@@ -119,7 +119,7 @@ class WmiConnector(BaseConnector):
         if phantom.is_fail(action_result.get_status()):
             return action_result.get_status()
 
-        cumulative_data[WMI_JSON_OS_DETAILS] = ret_data[0]
+        cumulative_data[consts.WMI_JSON_OS_DETAILS] = ret_data[0]
 
         query = "select * from Win32_BootConfiguration"
         ret_data = self._run_query(query, wmic, action_result)
@@ -127,7 +127,7 @@ class WmiConnector(BaseConnector):
         if phantom.is_fail(action_result.get_status()):
             return action_result.get_status()
 
-        cumulative_data[WMI_JSON_BOOT_CONFIG_DETAILS] = ret_data[0]
+        cumulative_data[consts.WMI_JSON_BOOT_CONFIG_DETAILS] = ret_data[0]
 
         action_result.add_data(cumulative_data)
 
@@ -139,31 +139,35 @@ class WmiConnector(BaseConnector):
         summary = {}
 
         try:
-            summary[WMI_JSON_DNSHOSTNAME] = data[WMI_JSON_SYSTEM_DETAILS].get("DNSHostName", "")
+            summary[consts.WMI_JSON_DNSHOSTNAME] = data[consts.WMI_JSON_SYSTEM_DETAILS].get(
+                "DNSHostName", ""
+            )
         except:
             pass
 
         try:
-            summary[WMI_JSON_PHYSICAL_MEM] = data[WMI_JSON_SYSTEM_DETAILS]["TotalPhysicalMemory"]
+            summary[consts.WMI_JSON_PHYSICAL_MEM] = data[consts.WMI_JSON_SYSTEM_DETAILS][
+                "TotalPhysicalMemory"
+            ]
         except:
             pass
 
         try:
-            summary[WMI_JSON_WORKGROUP] = data[WMI_JSON_SYSTEM_DETAILS]["Workgroup"]
+            summary[consts.WMI_JSON_WORKGROUP] = data[consts.WMI_JSON_SYSTEM_DETAILS]["Workgroup"]
         except:
             pass
 
         try:
-            summary[WMI_JSON_DOMAIN] = data[WMI_JSON_SYSTEM_DETAILS]["Domain"]
+            summary[consts.WMI_JSON_DOMAIN] = data[consts.WMI_JSON_SYSTEM_DETAILS]["Domain"]
         except:
             pass
 
         try:
-            summary[WMI_JSON_VERSION] = "{} [{}] {} {}".format(
-                data[WMI_JSON_OS_DETAILS]["Caption"],
-                data[WMI_JSON_OS_DETAILS]["Version"],
-                data[WMI_JSON_OS_DETAILS].get("OSArchitecture", "Unknown"),
-                data[WMI_JSON_OS_DETAILS]["CSDVersion"],
+            summary[consts.WMI_JSON_VERSION] = "{} [{}] {} {}".format(
+                data[consts.WMI_JSON_OS_DETAILS]["Caption"],
+                data[consts.WMI_JSON_OS_DETAILS]["Version"],
+                data[consts.WMI_JSON_OS_DETAILS].get("OSArchitecture", "Unknown"),
+                data[consts.WMI_JSON_OS_DETAILS]["CSDVersion"],
             )
         except:
             pass
@@ -178,7 +182,7 @@ class WmiConnector(BaseConnector):
         ret_data = self._run_query(query, wmic, action_result)
 
         if phantom.is_success(action_result.get_status()) and len(ret_data):
-            action_result.update_summary({WMI_JSON_TOTAL_PROCESSES: len(ret_data)})
+            action_result.update_summary({consts.WMI_JSON_TOTAL_PROCESSES: len(ret_data)})
             for curr_process in ret_data:
                 action_result.add_data(curr_process)
 
@@ -196,15 +200,15 @@ class WmiConnector(BaseConnector):
         self.debug_print("query_results", ret_data)
 
         if phantom.is_success(action_result.get_status()) and len(ret_data):
-            action_result.update_summary({WMI_JSON_TOTAL_SERVICES: len(ret_data)})
+            action_result.update_summary({consts.WMI_JSON_TOTAL_SERVICES: len(ret_data)})
             total_running = 0
             for curr_service in ret_data:
                 action_result.add_data(curr_service)
                 if curr_service.get("State", "Unknown") == "Running":
                     total_running += 1
-            action_result.update_summary({WMI_JSON_RUNNING_SERVICES: total_running})
+            action_result.update_summary({consts.WMI_JSON_RUNNING_SERVICES: total_running})
         else:
-            action_result.update_summary({WMI_JSON_TOTAL_SERVICES: 0})
+            action_result.update_summary({consts.WMI_JSON_TOTAL_SERVICES: 0})
 
         return action_result.get_status()
 
@@ -217,14 +221,14 @@ class WmiConnector(BaseConnector):
         self.debug_print("query_results", ret_data)
 
         if phantom.is_success(action_result.get_status()) and len(ret_data):
-            action_result.update_summary({WMI_JSON_TOTAL_USERS: len(ret_data)})
+            action_result.update_summary({consts.WMI_JSON_TOTAL_USERS: len(ret_data)})
             total_disabled = 0
             for curr_user in ret_data:
                 # print "Service: \n %s" % curr_user
                 action_result.add_data(curr_user)
                 if curr_user.get("Disabled"):
                     total_disabled += 1
-            action_result.update_summary({WMI_JSON_DISABLED_USERS: total_disabled})
+            action_result.update_summary({consts.WMI_JSON_DISABLED_USERS: total_disabled})
 
         return action_result.get_status()
 
@@ -294,9 +298,9 @@ class WmiConnector(BaseConnector):
                 force_ntlm_v2=force_ntlm_v2,
             )
         except Exception as e:
-            self.save_progress(WMI_MSG_CONNECTION_FAILED, machine=curr_machine)
+            self.save_progress(consts.WMI_MSG_CONNECTION_FAILED, machine=curr_machine)
             action_result.set_status(
-                phantom.APP_ERROR, WMI_MSG_CONNECTION_FAILED, machine=curr_machine
+                phantom.APP_ERROR, consts.WMI_MSG_CONNECTION_FAILED, machine=curr_machine
             )
             action_result.append_to_message(self._modify_exception_message(e))
             return action_result.get_status()
@@ -310,12 +314,12 @@ class WmiConnector(BaseConnector):
         elif action == self.ACTION_ID_GET_SYSINFO:
             return self._get_sysinfo(wmic, action_result)
         elif action == self.ACTION_ID_RUN_QUERY:
-            query = param[WMI_JSON_QUERY]
-            action_result.update_param({WMI_JSON_QUERY: query})
+            query = param[consts.WMI_JSON_QUERY]
+            action_result.update_param({consts.WMI_JSON_QUERY: query})
             query_results = self._run_query(query, wmic, action_result)
             if phantom.is_success(action_result.get_status()):
                 action_result.add_data(query_results)
-                return action_result.set_status(phantom.APP_SUCCESS, WMI_SUCC_QUERY_EXECUTED)
+                return action_result.set_status(phantom.APP_SUCCESS, consts.WMI_SUCC_QUERY_EXECUTED)
             return action_result.get_status()
         elif action == phantom.ACTION_ID_TEST_ASSET_CONNECTIVITY:
             return self._test_connectivity(wmic, action_result)
