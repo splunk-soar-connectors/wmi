@@ -51,7 +51,7 @@ class WmiAuthenticationFileTest(unittest.TestCase):
         self.assertEqual(
             captured["contents"], f"username = domain\\administrator\npassword = {password}\n"
         )
-        self.assertEqual(captured["mode"], 0o600)
+        assert (captured["mode"]) == 384
         self.assertFalse(os.path.exists(captured["path"]))
 
 
