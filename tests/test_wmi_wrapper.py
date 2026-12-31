@@ -43,8 +43,8 @@ class WmiAuthenticationFileTest(unittest.TestCase):
         wrapper = wrapper_module.WmiClientWrapper(
             username="domain\\administrator", password=password, host="server"
         )
-        self.assertEqual(
-            wrapper.query("Win32_ComputerSystem"), [{"Name": "server", "Caption": "Windows"}]
+        assert (wrapper.query("Win32_ComputerSystem")) == (
+            [{"Name": "server", "Caption": "Windows"}]
         )
 
         assert (password) not in (captured["arguments"])
