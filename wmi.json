@@ -5,14 +5,14 @@
     "publisher": "Splunk",
     "type": "endpoint",
     "main_module": "wmi_connector.py",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "app_version": "2.1.12",
     "utctime_updated": "2026-12-25T00:28:24.507837Z",
     "package_name": "phantom_wmi",
     "product_vendor": "Microsoft",
     "product_name": "Windows Server",
     "product_version_regex": ".*",
-    "min_phantom_version": "6.3.0",
+    "min_phantom_version": "7.0.0",
     "fips_compliant": true,
     "logo": "logo_microsoft_wmi.svg",
     "logo_dark": "logo_microsoft_wmi_dark.svg",
@@ -2255,9 +2255,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": [
             {
