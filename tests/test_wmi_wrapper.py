@@ -47,7 +47,7 @@ class WmiAuthenticationFileTest(unittest.TestCase):
             wrapper.query("Win32_ComputerSystem"), [{"Name": "server", "Caption": "Windows"}]
         )
 
-        self.assertNotIn(password, captured["arguments"])
+        assert (password) not in (captured["arguments"])
         self.assertEqual(
             captured["contents"], f"username = domain\\administrator\npassword = {password}\n"
         )
