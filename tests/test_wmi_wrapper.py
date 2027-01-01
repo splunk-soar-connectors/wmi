@@ -48,11 +48,9 @@ class WmiAuthenticationFileTest(unittest.TestCase):
         )
 
         assert (password) not in (captured["arguments"])
-        self.assertEqual(
-            captured["contents"], f"username = domain\\administrator\npassword = {password}\n"
-        )
+        assert captured["contents"] == f"username = domain\\administrator\npassword = {password}\n"
         assert (captured["mode"]) == 384
-        self.assertFalse(os.path.exists(captured["path"]))
+        assert not os.path.exists(captured["path"])
 
 
 if __name__ == "__main__":
