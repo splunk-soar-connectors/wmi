@@ -55,7 +55,7 @@ class WmiConnector(BaseConnector):
                 elif len(e.args) == 1:
                     error_code = consts.WMI_ERROR_CODE_MSG
                     error_msg = e.args[0]
-        except:
+        except BaseException:
             pass
 
         try:
@@ -63,7 +63,7 @@ class WmiConnector(BaseConnector):
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
-        except:
+        except BaseException:
             self.debug_print("Error occurred while parsing error message")
             error_text = consts.WMI_PARSE_ERROR_MSG
 
@@ -142,24 +142,24 @@ class WmiConnector(BaseConnector):
             summary[consts.WMI_JSON_DNSHOSTNAME] = data[consts.WMI_JSON_SYSTEM_DETAILS].get(
                 "DNSHostName", ""
             )
-        except:
+        except BaseException:
             pass
 
         try:
             summary[consts.WMI_JSON_PHYSICAL_MEM] = data[consts.WMI_JSON_SYSTEM_DETAILS][
                 "TotalPhysicalMemory"
             ]
-        except:
+        except BaseException:
             pass
 
         try:
             summary[consts.WMI_JSON_WORKGROUP] = data[consts.WMI_JSON_SYSTEM_DETAILS]["Workgroup"]
-        except:
+        except BaseException:
             pass
 
         try:
             summary[consts.WMI_JSON_DOMAIN] = data[consts.WMI_JSON_SYSTEM_DETAILS]["Domain"]
-        except:
+        except BaseException:
             pass
 
         try:
@@ -169,7 +169,7 @@ class WmiConnector(BaseConnector):
                 data[consts.WMI_JSON_OS_DETAILS].get("OSArchitecture", "Unknown"),
                 data[consts.WMI_JSON_OS_DETAILS]["CSDVersion"],
             )
-        except:
+        except BaseException:
             pass
 
         action_result.update_summary(summary)
